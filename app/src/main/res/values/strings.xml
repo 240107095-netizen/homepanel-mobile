@@ -207,4 +207,9 @@
     <string name="channel_downloads">Downloads</string>
     <string name="channel_episodes">New episodes</string>
     <string name="channel_check">Server check</string>
+    <string name="notif_download_done">Downloaded</string>
+    <string name="notif_download_failed">Download failed</string>
+    <string name="notif_job">%1$s · S%2$d · %3$d ep.</string>
+    <string name="notif_check_ok">downloading: %1$d · series behind: %2$d</string>
+    <string name="notif_check_unreachable">Server unreachable — will try again later</string>
 </resources>

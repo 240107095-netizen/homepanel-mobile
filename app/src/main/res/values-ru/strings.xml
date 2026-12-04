@@ -206,4 +206,9 @@
     <string name="channel_downloads">Загрузки</string>
     <string name="channel_episodes">Новые серии</string>
     <string name="channel_check">Проверка сервера</string>
+    <string name="notif_download_done">Скачано</string>
+    <string name="notif_download_failed">Загрузка не удалась</string>
+    <string name="notif_job">%1$s · S%2$d · серий: %3$d</string>
+    <string name="notif_check_ok">качается: %1$d · отстают сериалов: %2$d</string>
+    <string name="notif_check_unreachable">Сервер недоступен — попробую позже</string>
 </resources>

@@ -25,8 +25,8 @@ interface PreferencesRepository {
     suspend fun setHideWatched(hide: Boolean)
 }
 
-// Один файл settings.preferences_pb на всё приложение
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+// Один файл settings.preferences_pb на всё приложение (его же использует CheckStore)
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 class DataStorePreferencesRepository(context: Context) : PreferencesRepository {
 

@@ -200,4 +200,9 @@
     <string name="channel_downloads">Жүктеулер</string>
     <string name="channel_episodes">Жаңа сериялар</string>
     <string name="channel_check">Серверді тексеру</string>
+    <string name="notif_download_done">Жүктелді</string>
+    <string name="notif_download_failed">Жүктеу сәтсіз аяқталды</string>
+    <string name="notif_job">%1$s · S%2$d · серия: %3$d</string>
+    <string name="notif_check_ok">жүктелуде: %1$d · артта қалған сериал: %2$d</string>
+    <string name="notif_check_unreachable">Сервер қолжетімсіз — кейінірек қайталаймын</string>
 </resources>

@@ -2,6 +2,7 @@ package com.example.homepanel.data
 
 import android.content.Context
 import com.example.homepanel.BuildConfig
+import com.example.homepanel.data.local.CheckStore
 import com.example.homepanel.data.local.DataStorePreferencesRepository
 import com.example.homepanel.data.local.HomepanelDatabase
 import com.example.homepanel.data.local.PreferencesRepository
@@ -18,6 +19,8 @@ import com.example.homepanel.data.network.SonarrApi
 import com.example.homepanel.data.network.RadarrApi
 import com.example.homepanel.data.network.SeerrApi
 import com.example.homepanel.data.network.TvMazeApi
+import com.example.homepanel.work.BackgroundCheck
+import com.example.homepanel.work.WorkManagerBackgroundCheck
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -33,6 +36,8 @@ interface AppContainer {
     val scheduleRepository: ScheduleRepository
     val savedRepository: SavedRepository
     val preferencesRepository: PreferencesRepository
+    val checkStore: CheckStore
+    val backgroundCheck: BackgroundCheck
     val httpClient: OkHttpClient
 }
 
@@ -115,6 +120,11 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val preferencesRepository: PreferencesRepository by lazy {
         DataStorePreferencesRepository(context)
     }
+
+    // Фоновая проверка сервера: память между запусками и расписание WorkManager
+    override val checkStore: CheckStore by lazy { CheckStore(context) }
+
+    override val backgroundCheck: BackgroundCheck by lazy { WorkManagerBackgroundCheck(context) }
 
     // Публичный API: работает и без домашнего сервера (в демо-режиме сериалы берутся из демо-библиотеки)
     override val scheduleRepository: ScheduleRepository by lazy {
