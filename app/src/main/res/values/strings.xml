@@ -204,4 +204,7 @@
     <string name="saved_all_hidden_hint">Turn off “hide watched” to see them</string>
     <string name="upcoming_new_season">season %1$d is out · %2$d ep.</string>
     <string name="upcoming_new_seasons">seasons %1$d–%2$d are out · %3$d ep.</string>
+    <string name="channel_downloads">Downloads</string>
+    <string name="channel_episodes">New episodes</string>
+    <string name="channel_check">Server check</string>
 </resources>

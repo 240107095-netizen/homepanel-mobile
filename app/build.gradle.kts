@@ -100,6 +100,9 @@ dependencies {
     // Настройки пользователя (сортировка сохранённого)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // WorkManager: фоновая проверка сервера (CoroutineWorker)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
     // Постеры
     implementation("io.coil-kt:coil-compose:2.7.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

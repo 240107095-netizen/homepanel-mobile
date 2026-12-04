@@ -203,4 +203,7 @@
     <string name="saved_all_hidden_hint">Выключите «скрыть просмотренные», чтобы их увидеть</string>
     <string name="upcoming_new_season">вышел сезон %1$d · серий: %2$d</string>
     <string name="upcoming_new_seasons">вышли сезоны %1$d–%2$d · серий: %3$d</string>
+    <string name="channel_downloads">Загрузки</string>
+    <string name="channel_episodes">Новые серии</string>
+    <string name="channel_check">Проверка сервера</string>
 </resources>
