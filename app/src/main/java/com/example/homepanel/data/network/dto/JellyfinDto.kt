@@ -31,6 +31,7 @@ data class JfItem(
     @SerialName("RunTimeTicks") val runTimeTicks: Long? = null,
     @SerialName("UserData") val userData: JfUserData? = null,
     @SerialName("ImageTags") val imageTags: Map<String, String> = emptyMap(),
+    @SerialName("ProviderIds") val providerIds: Map<String, String> = emptyMap(),   // {"Tmdb": "105248", "Imdb": …}
 )
 
 @Serializable
@@ -68,6 +69,7 @@ fun JfItem.toTitle(baseUrl: String): Title {
         episodeCount = if (isSeries) recursiveItemCount ?: 0 else 0,
         unplayedCount = if (isSeries) ud?.unplayedItemCount ?: 0 else 0,
         posterUrl = if ("Primary" in imageTags) posterUrl(baseUrl, id) else null,
+        tmdbId = providerIds["Tmdb"]?.toIntOrNull(),
     )
 }
 

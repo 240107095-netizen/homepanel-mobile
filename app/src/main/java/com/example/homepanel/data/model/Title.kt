@@ -17,6 +17,7 @@ data class Title(
     val episodeCount: Int,         // сериал: сколько серий есть
     val unplayedCount: Int,        // сериал: сколько не смотрели
     val posterUrl: String?,        // null — постера нет, показываем заглушку
+    val tmdbId: Int? = null,       // id на TMDB из Jellyfin — по нему тайтл сохраняется «на потом»
 )
 
 // Сезон сериала

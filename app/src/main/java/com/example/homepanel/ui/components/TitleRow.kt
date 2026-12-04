@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.homepanel.R
@@ -24,7 +26,13 @@ import com.example.homepanel.ui.theme.tui
 //  ▸ Киберпанк: Бегущие по краю        ✓ 10/10
 //    2022 · Cyberpunk: Edgerunners · series
 @Composable
-fun TitleRow(title: Title, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TitleRow(
+    title: Title,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    saved: Boolean? = null,              // null — звёздочку не показываем (нет tmdb id)
+    onToggleSaved: () -> Unit = {},
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -51,6 +59,18 @@ fun TitleRow(title: Title, onClick: () -> Unit, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(8.dp))
         TitleBadge(title)
+        if (saved != null) {
+            val label = stringResource(if (saved) R.string.action_unsave else R.string.action_save)
+            Text(
+                if (saved) "★" else "☆",
+                style = MaterialTheme.typography.titleLarge,
+                color = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.tui.muted,
+                modifier = Modifier
+                    .clickable(onClick = onToggleSaved)
+                    .semantics { contentDescription = label }
+                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
+            )
+        }
     }
 }
 

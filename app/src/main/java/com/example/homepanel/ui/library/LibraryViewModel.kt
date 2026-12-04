@@ -8,15 +8,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.homepanel.HomepanelApplication
 import com.example.homepanel.R
 import com.example.homepanel.data.MediaRepository
+import com.example.homepanel.data.SavedRepository
+import com.example.homepanel.data.local.SavedTitle
 import com.example.homepanel.data.model.Title
 import com.example.homepanel.data.model.TitleType
 import com.example.homepanel.ui.UiState
+import com.example.homepanel.ui.UserMessage
+import com.example.homepanel.ui.search.savedKey
 import com.example.homepanel.ui.toErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,19 +35,34 @@ data class LibraryUiState(
     val total: Int = 0,                                  // сколько тайтлов всего, до фильтра
     val titles: UiState<List<Title>> = UiState.Loading,  // уже отфильтрованные
     val isRefreshing: Boolean = false,                   // свайп вниз: данные остаются на экране
+    val saved: Set<String> = emptySet(),                 // ключи savedKey() того, что уже в «Сохранённом»
+    val removed: SavedTitle? = null,                     // только что сняли ★ — snackbar с «Отменить»
+    val message: UserMessage? = null,
 )
 
 // Логика экрана библиотеки. Экран только читает state и вызывает функции.
-class LibraryViewModel(private val repository: MediaRepository) : ViewModel() {
+class LibraryViewModel(
+    private val repository: MediaRepository,
+    private val savedRepository: SavedRepository,
+) : ViewModel() {
 
     private val library = MutableStateFlow<UiState<List<Title>>>(UiState.Loading)
     private val query = MutableStateFlow("")
     private val filter = MutableStateFlow(LibraryFilter.ALL)
     private val refreshing = MutableStateFlow(false)
+    private val removed = MutableStateFlow<SavedTitle?>(null)
+    private val message = MutableStateFlow<UserMessage?>(null)
+
+    // Звёздочки следят за базой Room, как в поиске
+    private val savedKeys = savedRepository.observeSaved().map { list -> list.map { savedKey(it.type, it.tmdbId) }.toSet() }
+    private val extras = combine(savedKeys, removed, message) { keys, rem, msg -> Triple(keys, rem, msg) }
 
     // Любое изменение (данные, текст поиска, вкладка) пересчитывает state
-    val state: StateFlow<LibraryUiState> = combine(library, query, filter, refreshing) { lib, q, f, r ->
+    val state: StateFlow<LibraryUiState> = combine(library, query, filter, refreshing, extras) { lib, q, f, r, (keys, rem, msg) ->
         LibraryUiState(
+            saved = keys,
+            removed = rem,
+            message = msg,
             query = q,
             filter = f,
             total = (lib as? UiState.Success)?.data?.size ?: 0,
@@ -88,6 +108,32 @@ class LibraryViewModel(private val repository: MediaRepository) : ViewModel() {
         }
     }
 
+    // ☆ — в «Сохранённое», ★ — убрать (с возможностью отменить)
+    fun toggleSaved(title: Title) {
+        val tmdbId = title.tmdbId ?: return
+        val isSaved = savedKey(title.type, tmdbId) in state.value.saved
+        viewModelScope.launch {
+            if (isSaved) {
+                removed.value = savedRepository.unsave(tmdbId, title.type)
+            } else {
+                savedRepository.save(title)
+                message.value = UserMessage(R.string.msg_saved, title.name)
+            }
+        }
+    }
+
+    fun undoRemove(row: SavedTitle) {
+        viewModelScope.launch { savedRepository.restore(row) }
+    }
+
+    fun onRemovedShown() {
+        removed.value = null
+    }
+
+    fun onMessageShown() {
+        message.value = null
+    }
+
     fun onQueryChange(value: String) {
         query.value = value
     }
@@ -112,7 +158,7 @@ class LibraryViewModel(private val repository: MediaRepository) : ViewModel() {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HomepanelApplication
-                LibraryViewModel(app.container.repository)
+                LibraryViewModel(app.container.repository, app.container.savedRepository)
             }
         }
     }

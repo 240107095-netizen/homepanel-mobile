@@ -23,7 +23,7 @@ interface JellyfinApi {
         @Query("Recursive") recursive: Boolean = true,
         @Query("IncludeItemTypes") types: String = "Movie,Series",
         @Query("EnableUserData") userData: Boolean = true,
-        @Query("Fields") fields: String = "Overview,OriginalTitle,RecursiveItemCount",
+        @Query("Fields") fields: String = "Overview,OriginalTitle,RecursiveItemCount,ProviderIds",
         @Query("SortBy") sortBy: String = "SortName",
     ): JfItems
 

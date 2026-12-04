@@ -1,6 +1,7 @@
 package com.example.homepanel.ui.library
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +13,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -24,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.homepanel.R
+import com.example.homepanel.data.model.Title
 import com.example.homepanel.ui.UiState
+import com.example.homepanel.ui.search.savedKey
 import com.example.homepanel.ui.components.EmptyState
 import com.example.homepanel.ui.components.ErrorState
 import com.example.homepanel.ui.components.LoadingState
@@ -45,16 +55,37 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LibraryContent(
-        state = state,
-        onQueryChange = viewModel::onQueryChange,
-        onFilterChange = viewModel::onFilterChange,
-        onRetry = viewModel::load,
-        onRefresh = viewModel::refresh,
-        onTitleClick = onTitleClick,
-        modifier = modifier,
-        onOpenUpcoming = onOpenUpcoming,
-    )
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    LaunchedEffect(state.message) {
+        state.message?.let { msg ->
+            snackbar.showSnackbar(context.getString(msg.text, msg.arg))
+            viewModel.onMessageShown()
+        }
+    }
+    val removedText = state.removed?.let { stringResource(R.string.msg_unsaved, it.name) }
+    val undoLabel = stringResource(R.string.action_undo)
+    LaunchedEffect(state.removed) {
+        val row = state.removed ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(removedText.orEmpty(), actionLabel = undoLabel, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoRemove(row)
+        viewModel.onRemovedShown()
+    }
+
+    Box(modifier.fillMaxSize()) {
+        LibraryContent(
+            state = state,
+            onQueryChange = viewModel::onQueryChange,
+            onFilterChange = viewModel::onFilterChange,
+            onRetry = viewModel::load,
+            onRefresh = viewModel::refresh,
+            onTitleClick = onTitleClick,
+            onOpenUpcoming = onOpenUpcoming,
+            onToggleSaved = viewModel::toggleSaved,
+        )
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
 }
 
 // Только отображение: получает данные и лямбды, ничего не знает о сети
@@ -69,6 +100,7 @@ fun LibraryContent(
     modifier: Modifier = Modifier,
     onRefresh: () -> Unit = {},
     onOpenUpcoming: () -> Unit = {},
+    onToggleSaved: (Title) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         TopStatusBar(title = stringResource(R.string.library_title)) {
@@ -121,7 +153,12 @@ fun LibraryContent(
                 ) {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(titles.data, key = { it.id }) { title ->
-                            TitleRow(title, onClick = { onTitleClick(title.id) })
+                            TitleRow(
+                                title,
+                                onClick = { onTitleClick(title.id) },
+                                saved = title.tmdbId?.let { savedKey(title.type, it) in state.saved },
+                                onToggleSaved = { onToggleSaved(title) },
+                            )
                         }
                     }
                 }

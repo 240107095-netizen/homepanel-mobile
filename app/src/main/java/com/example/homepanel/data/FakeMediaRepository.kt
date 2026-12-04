@@ -26,14 +26,14 @@ class FakeMediaRepository(private val latencyMs: Long = 400) : MediaRepository {
 
     private val titles = listOf(
         title("m1", TitleType.MOVIE, "Человек-паук: Новый день", "Spider-Man: Brand New Day", 2026, 8.5,
-            played = false, percent = 54),
-        title("m2", TitleType.MOVIE, "Дюна: Часть вторая", "Dune: Part Two", 2024, 8.1, played = true),
-        title("m3", TitleType.MOVIE, "Интерстеллар", "Interstellar", 2014, 8.7, played = true),
+            played = false, percent = 54, tmdb = 969681),
+        title("m2", TitleType.MOVIE, "Дюна: Часть вторая", "Dune: Part Two", 2024, 8.1, played = true, tmdb = 693134),
+        title("m3", TitleType.MOVIE, "Интерстеллар", "Interstellar", 2014, 8.7, played = true, tmdb = 157336),
         title("s1", TitleType.SERIES, "Киберпанк: Бегущие по краю", "Cyberpunk: Edgerunners", 2022, 8.6,
-            played = true, episodes = 10),
+            played = true, episodes = 10, tmdb = 105248),
         title("s2", TitleType.SERIES, "Поднятие уровня в одиночку", "Solo Leveling", 2024, 8.3,
-            played = false, episodes = 25, unplayed = 13),
-        title("s3", TitleType.SERIES, "Шогун", "Shōgun", 2024, 8.6, played = false, episodes = 10, unplayed = 10),
+            played = false, episodes = 25, unplayed = 13, tmdb = 127532),
+        title("s3", TitleType.SERIES, "Шогун", "Shōgun", 2024, 8.6, played = false, episodes = 10, unplayed = 10, tmdb = 126308),
     )
 
     private val seasons = mapOf(
@@ -186,11 +186,11 @@ class FakeMediaRepository(private val latencyMs: Long = 400) : MediaRepository {
 
     private fun title(
         id: String, type: TitleType, name: String, original: String, year: Int, rating: Double,
-        played: Boolean, percent: Int = if (played) 100 else 0, episodes: Int = 0, unplayed: Int = 0,
+        played: Boolean, percent: Int = if (played) 100 else 0, episodes: Int = 0, unplayed: Int = 0, tmdb: Int? = null,
     ) = Title(
         id = id, type = type, name = name, originalName = original, year = year,
         overview = "Описание тайтла «$name». На настоящем сервере оно приходит из Jellyfin.",
         rating = rating, played = played, playedPercent = percent,
-        episodeCount = episodes, unplayedCount = unplayed, posterUrl = null,
+        episodeCount = episodes, unplayedCount = unplayed, posterUrl = null, tmdbId = tmdb,
     )
 }
