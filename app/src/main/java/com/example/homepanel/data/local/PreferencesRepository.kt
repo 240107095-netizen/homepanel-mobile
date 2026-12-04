@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -18,11 +19,21 @@ data class SavedPrefs(
     val hideWatched: Boolean = false,
 )
 
+// Фоновая проверка сервера: включена ли и как часто (WorkManager не даёт чаще 15 минут)
+data class CheckSettings(
+    val enabled: Boolean = false,
+    val intervalMinutes: Int = 15,
+)
+
 // Настройки пользователя (DataStore — замена SharedPreferences на корутинах и Flow)
 interface PreferencesRepository {
     val savedPrefs: Flow<SavedPrefs>
     suspend fun setSavedSort(sort: SavedSort)
     suspend fun setHideWatched(hide: Boolean)
+
+    val checkSettings: Flow<CheckSettings>
+    suspend fun setCheckEnabled(enabled: Boolean)
+    suspend fun setCheckInterval(minutes: Int)
 }
 
 // Один файл settings.preferences_pb на всё приложение (его же использует CheckStore)
@@ -48,7 +59,24 @@ class DataStorePreferencesRepository(context: Context) : PreferencesRepository {
         store.edit { it[HIDE_WATCHED] = hide }
     }
 
+    override val checkSettings: Flow<CheckSettings> = store.data.map { prefs ->
+        CheckSettings(
+            enabled = prefs[CHECK_ENABLED] ?: false,
+            intervalMinutes = (prefs[CHECK_INTERVAL] ?: 15).coerceAtLeast(15),
+        )
+    }
+
+    override suspend fun setCheckEnabled(enabled: Boolean) {
+        store.edit { it[CHECK_ENABLED] = enabled }
+    }
+
+    override suspend fun setCheckInterval(minutes: Int) {
+        store.edit { it[CHECK_INTERVAL] = minutes }
+    }
+
     private companion object {
+        val CHECK_ENABLED = booleanPreferencesKey("check_enabled")
+        val CHECK_INTERVAL = intPreferencesKey("check_interval_minutes")
         val SORT = stringPreferencesKey("saved_sort")
         val HIDE_WATCHED = booleanPreferencesKey("saved_hide_watched")
     }

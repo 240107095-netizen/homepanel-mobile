@@ -213,4 +213,15 @@
     <string name="notif_check_unreachable">Сервер недоступен — попробую позже</string>
     <string name="notif_new_episode">Вышла новая серия: %1$s</string>
     <string name="notif_new_episodes">Новых серий: %1$d · последняя %2$s</string>
+    <string name="server_check">Фоновая проверка</string>
+    <string name="check_enabled">уведомлять о загрузках и новых сериях</string>
+    <string name="check_every">раз в</string>
+    <string name="check_minutes">%1$d мин</string>
+    <string name="check_hour">1 ч</string>
+    <string name="check_now">Проверить сейчас</string>
+    <string name="check_running">проверяю…</string>
+    <string name="check_never">ещё не проверяли</string>
+    <string name="check_last_ok">последняя: %1$s · качается %2$d · отстают %3$d</string>
+    <string name="check_last_unreachable">последняя: %1$s · сервер недоступен</string>
+    <string name="msg_notifications_denied">Уведомления запрещены — итог будет только здесь</string>
 </resources>

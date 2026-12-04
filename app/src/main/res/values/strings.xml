@@ -214,4 +214,15 @@
     <string name="notif_check_unreachable">Server unreachable — will try again later</string>
     <string name="notif_new_episode">New episode out: %1$s</string>
     <string name="notif_new_episodes">New episodes: %1$d · latest %2$s</string>
+    <string name="server_check">Background check</string>
+    <string name="check_enabled">notify about downloads and new episodes</string>
+    <string name="check_every">every</string>
+    <string name="check_minutes">%1$d min</string>
+    <string name="check_hour">1 h</string>
+    <string name="check_now">Check now</string>
+    <string name="check_running">checking…</string>
+    <string name="check_never">not checked yet</string>
+    <string name="check_last_ok">last: %1$s · downloading %2$d · behind %3$d</string>
+    <string name="check_last_unreachable">last: %1$s · server unreachable</string>
+    <string name="msg_notifications_denied">Notifications are off — results only show here</string>
 </resources>

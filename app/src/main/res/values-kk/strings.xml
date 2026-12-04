@@ -207,4 +207,15 @@
     <string name="notif_check_unreachable">Сервер қолжетімсіз — кейінірек қайталаймын</string>
     <string name="notif_new_episode">Жаңа серия шықты: %1$s</string>
     <string name="notif_new_episodes">Жаңа серия: %1$d · соңғысы %2$s</string>
+    <string name="server_check">Фондық тексеру</string>
+    <string name="check_enabled">жүктеулер мен жаңа сериялар туралы хабарлау</string>
+    <string name="check_every">әр</string>
+    <string name="check_minutes">%1$d мин</string>
+    <string name="check_hour">1 сағ</string>
+    <string name="check_now">Қазір тексеру</string>
+    <string name="check_running">тексеріп жатырмын…</string>
+    <string name="check_never">әлі тексерілмеген</string>
+    <string name="check_last_ok">соңғы: %1$s · жүктелуде %2$d · артта %3$d</string>
+    <string name="check_last_unreachable">соңғы: %1$s · сервер қолжетімсіз</string>
+    <string name="msg_notifications_denied">Хабарламаларға тыйым салынған — нәтиже тек осында көрінеді</string>
 </resources>
