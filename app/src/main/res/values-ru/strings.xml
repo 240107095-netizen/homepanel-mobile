@@ -224,4 +224,11 @@
     <string name="check_last_ok">последняя: %1$s · качается %2$d · отстают %3$d</string>
     <string name="check_last_unreachable">последняя: %1$s · сервер недоступен</string>
     <string name="msg_notifications_denied">Уведомления запрещены — итог будет только здесь</string>
+    <string name="saved_export">экспорт ↑</string>
+    <string name="saved_import">импорт ↓</string>
+    <string name="saved_file_hint">файл:</string>
+    <string name="msg_exported">Сохранено в файл: %1$s</string>
+    <string name="msg_imported">Импортировано: %1$s</string>
+    <string name="msg_export_failed">Не удалось записать файл</string>
+    <string name="msg_import_failed">Это не файл homepanel</string>
 </resources>

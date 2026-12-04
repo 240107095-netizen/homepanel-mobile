@@ -218,4 +218,11 @@
     <string name="check_last_ok">соңғы: %1$s · жүктелуде %2$d · артта %3$d</string>
     <string name="check_last_unreachable">соңғы: %1$s · сервер қолжетімсіз</string>
     <string name="msg_notifications_denied">Хабарламаларға тыйым салынған — нәтиже тек осында көрінеді</string>
+    <string name="saved_export">экспорт ↑</string>
+    <string name="saved_import">импорт ↓</string>
+    <string name="saved_file_hint">файл:</string>
+    <string name="msg_exported">Файлға сақталды: %1$s</string>
+    <string name="msg_imported">Импортталды: %1$s</string>
+    <string name="msg_export_failed">Файлды жазу мүмкін болмады</string>
+    <string name="msg_import_failed">Бұл homepanel файлы емес</string>
 </resources>

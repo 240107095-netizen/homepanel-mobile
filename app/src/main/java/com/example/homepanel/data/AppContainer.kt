@@ -4,6 +4,8 @@ import android.content.Context
 import com.example.homepanel.BuildConfig
 import com.example.homepanel.data.local.CheckStore
 import com.example.homepanel.data.local.DataStorePreferencesRepository
+import com.example.homepanel.data.local.FileSavedBackup
+import com.example.homepanel.data.local.SavedBackup
 import com.example.homepanel.data.local.HomepanelDatabase
 import com.example.homepanel.data.local.PreferencesRepository
 import com.example.homepanel.data.network.ApiKeyInterceptor
@@ -37,6 +39,7 @@ interface AppContainer {
     val savedRepository: SavedRepository
     val preferencesRepository: PreferencesRepository
     val checkStore: CheckStore
+    val savedBackup: SavedBackup
     val backgroundCheck: BackgroundCheck
     val httpClient: OkHttpClient
 }
@@ -116,6 +119,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val savedRepository: SavedRepository by lazy {
         RoomSavedRepository(HomepanelDatabase.get(context).savedTitleDao())
     }
+
+    override val savedBackup: SavedBackup by lazy { FileSavedBackup(context, savedRepository) }
 
     override val preferencesRepository: PreferencesRepository by lazy {
         DataStorePreferencesRepository(context)

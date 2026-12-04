@@ -1,5 +1,6 @@
 package com.example.homepanel.ui.saved
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -9,11 +10,13 @@ import com.example.homepanel.HomepanelApplication
 import com.example.homepanel.R
 import com.example.homepanel.data.SavedRepository
 import com.example.homepanel.data.local.PreferencesRepository
+import com.example.homepanel.data.local.SavedBackup
 import com.example.homepanel.data.local.SavedPrefs
 import com.example.homepanel.data.local.SavedSort
 import com.example.homepanel.data.local.SavedTitle
 import com.example.homepanel.ui.UiState
 import com.example.homepanel.ui.UserMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +41,7 @@ data class SavedUiState(
 class SavedViewModel(
     private val repository: SavedRepository,
     private val preferences: PreferencesRepository,
+    private val backup: SavedBackup,
 ) : ViewModel() {
 
     private val editing = MutableStateFlow<SavedTitle?>(null)
@@ -114,6 +118,33 @@ class SavedViewModel(
         viewModelScope.launch { preferences.setHideWatched(hide) }
     }
 
+    // Экспорт в файл, который пользователь выбрал в системном диалоге
+    fun exportTo(uri: Uri) {
+        viewModelScope.launch {
+            message.value = try {
+                UserMessage(R.string.msg_exported, backup.export(uri).toString())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                UserMessage(R.string.msg_export_failed)
+            }
+        }
+    }
+
+    // Импорт: новые строки придут в список сами — через Flow из Room
+    fun importFrom(uri: Uri) {
+        viewModelScope.launch {
+            message.value = try {
+                val result = backup.import(uri)
+                UserMessage(R.string.msg_imported, "${result.added} / ${result.added + result.skipped}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                UserMessage(R.string.msg_import_failed)
+            }
+        }
+    }
+
     fun onMessageShown() {
         message.value = null
     }
@@ -131,7 +162,11 @@ class SavedViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HomepanelApplication
-                SavedViewModel(app.container.savedRepository, app.container.preferencesRepository)
+                SavedViewModel(
+                    app.container.savedRepository,
+                    app.container.preferencesRepository,
+                    app.container.savedBackup,
+                )
             }
         }
     }

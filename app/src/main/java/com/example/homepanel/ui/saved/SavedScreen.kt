@@ -3,6 +3,8 @@ package com.example.homepanel.ui.saved
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.homepanel.R
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
 import com.example.homepanel.data.local.SavedPrefs
 import com.example.homepanel.data.local.SavedSort
 import com.example.homepanel.data.local.SavedTitle
@@ -86,6 +91,14 @@ fun SavedScreen(
         viewModel.onDeletedShown()
     }
 
+    // Системные диалоги выбора файла (SAF): разрешение на память не нужно
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(viewModel::exportTo)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(viewModel::importFrom)
+    }
+
     Box(modifier.fillMaxSize()) {
         SavedContent(
             state,
@@ -94,6 +107,12 @@ fun SavedScreen(
             onToggleWatched = viewModel::toggleWatched,
             onSortChange = viewModel::onSortChange,
             onHideWatchedChange = viewModel::onHideWatchedChange,
+            onExport = {
+                val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                exportLauncher.launch("homepanel-saved-$date.json")
+            },
+            // Некоторые файловые менеджеры не знают тип .json — разрешаем и «просто файл»
+            onImport = { importLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -117,6 +136,8 @@ fun SavedContent(
     onToggleWatched: (SavedTitle) -> Unit = {},
     onSortChange: (SavedSort) -> Unit = {},
     onHideWatchedChange: (Boolean) -> Unit = {},
+    onExport: () -> Unit = {},
+    onImport: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         TopStatusBar(title = stringResource(R.string.saved_title)) {
@@ -132,6 +153,7 @@ fun SavedContent(
         if (state.total > 0) {
             SavedControls(state.prefs, onSortChange, onHideWatchedChange)
         }
+        FileRow(canExport = state.total > 0, onExport = onExport, onImport = onImport)
         when (val titles = state.titles) {
             UiState.Loading -> LoadingState()
             // База локальная, ошибка почти невозможна; «Повторить» — просто заново открыть вкладку
@@ -239,6 +261,28 @@ private fun SavedRow(item: SavedTitle, onClick: () -> Unit, onEdit: () -> Unit, 
                 .padding(12.dp),
         )
     }
+}
+
+// «файл: экспорт ↑ · импорт ↓» — импорт доступен и при пустом списке
+@Composable
+private fun FileRow(canExport: Boolean, onExport: () -> Unit, onImport: () -> Unit) {
+    Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.saved_file_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.tui.muted)
+        if (canExport) FileAction(stringResource(R.string.saved_export), onExport)
+        FileAction(stringResource(R.string.saved_import), onImport)
+    }
+}
+
+@Composable
+private fun FileAction(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+    )
 }
 
 // Изменение записи: заметка и «просмотрено». «Отмена» ничего не меняет.

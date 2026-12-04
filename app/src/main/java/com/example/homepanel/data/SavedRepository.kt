@@ -15,6 +15,8 @@ interface SavedRepository {
     suspend fun unsave(tmdbId: Int, type: TitleType): SavedTitle?   // вернёт удалённую строку — для «Отменить»
     suspend fun update(title: SavedTitle)
     suspend fun delete(title: SavedTitle)
+    suspend fun all(): List<SavedTitle>
+    suspend fun insertAll(titles: List<SavedTitle>): Int   // сколько реально добавилось
     suspend fun restore(title: SavedTitle)   // «Отменить» после удаления — та же строка с тем же id
 }
 
@@ -56,6 +58,10 @@ class RoomSavedRepository(private val dao: SavedTitleDao) : SavedRepository {
     override suspend fun update(title: SavedTitle) = dao.update(title)
 
     override suspend fun delete(title: SavedTitle) = dao.delete(title)
+
+    override suspend fun all(): List<SavedTitle> = dao.getAll()
+
+    override suspend fun insertAll(titles: List<SavedTitle>): Int = dao.insertAll(titles).count { it != -1L }
 
     override suspend fun restore(title: SavedTitle) {
         dao.insert(title)

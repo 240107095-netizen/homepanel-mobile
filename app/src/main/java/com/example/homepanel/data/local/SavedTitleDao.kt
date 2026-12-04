@@ -17,6 +17,14 @@ interface SavedTitleDao {
     @Query("SELECT * FROM saved_titles ORDER BY added_at DESC")
     fun observeAll(): Flow<List<SavedTitle>>
 
+    // Для экспорта в файл — один раз, без Flow
+    @Query("SELECT * FROM saved_titles ORDER BY added_at DESC")
+    suspend fun getAll(): List<SavedTitle>
+
+    // Импорт: уже сохранённые пропускаются (вернётся -1 на месте каждого)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(titles: List<SavedTitle>): List<Long>
+
     @Query("SELECT * FROM saved_titles WHERE id = :id")
     suspend fun get(id: Long): SavedTitle?
 

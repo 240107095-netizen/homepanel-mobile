@@ -225,4 +225,11 @@
     <string name="check_last_ok">last: %1$s · downloading %2$d · behind %3$d</string>
     <string name="check_last_unreachable">last: %1$s · server unreachable</string>
     <string name="msg_notifications_denied">Notifications are off — results only show here</string>
+    <string name="saved_export">export ↑</string>
+    <string name="saved_import">import ↓</string>
+    <string name="saved_file_hint">file:</string>
+    <string name="msg_exported">Exported to file: %1$s</string>
+    <string name="msg_imported">Imported: %1$s</string>
+    <string name="msg_export_failed">Could not write the file</string>
+    <string name="msg_import_failed">This is not a homepanel file</string>
 </resources>
