@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,7 +37,24 @@ import com.example.homepanel.ui.upcoming.UpcomingScreen
 
 // Корень интерфейса: Scaffold с нижней панелью и NavHost со всеми экранами
 @Composable
-fun HomepanelApp(navController: NavHostController = rememberNavController()) {
+fun HomepanelApp(
+    navController: NavHostController = rememberNavController(),
+    openRoute: String? = null,           // из уведомления: какую вкладку или экран открыть
+    onOpened: () -> Unit = {},
+) {
+    LaunchedEffect(openRoute) {
+        val route = openRoute ?: return@LaunchedEffect
+        val tab = TopTab.entries.firstOrNull { it.route == route }
+        when {
+            tab != null -> navController.navigateToTab(tab)
+            // «Новые серии» открываются поверх библиотеки, чтобы «назад» вёл туда
+            route == Routes.UPCOMING -> {
+                navController.navigateToTab(TopTab.LIBRARY)
+                navController.navigate(Routes.UPCOMING) { launchSingleTop = true }
+            }
+        }
+        onOpened()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     // Нижняя панель видна только на экранах-вкладках, на вложенных — стрелка назад
