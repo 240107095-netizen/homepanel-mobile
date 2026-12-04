@@ -14,8 +14,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +73,16 @@ fun SearchScreen(
             snackbar.showSnackbar(context.getString(msg.text, msg.arg))
             viewModel.onMessageShown()
         }
+    }
+
+    // Сняли ★ — можно вернуть (случайное нажатие не должно стоить заметки)
+    val removedText = state.removed?.let { stringResource(R.string.msg_unsaved, it.name) }
+    val undoLabel = stringResource(R.string.action_undo)
+    LaunchedEffect(state.removed) {
+        val row = state.removed ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(removedText.orEmpty(), actionLabel = undoLabel, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoRemove(row)
+        viewModel.onRemovedShown()
     }
 
     Box(modifier.fillMaxSize()) {

@@ -9,6 +9,7 @@ import com.example.homepanel.HomepanelApplication
 import com.example.homepanel.R
 import com.example.homepanel.data.MediaRepository
 import com.example.homepanel.data.SavedRepository
+import com.example.homepanel.data.local.SavedTitle
 import com.example.homepanel.data.model.MediaStatus
 import com.example.homepanel.data.model.SearchResult
 import com.example.homepanel.ui.UiState
@@ -32,6 +33,7 @@ data class SearchUiState(
     val confirm: SearchResult? = null,                 // открыт диалог «Запросить?»
     val message: UserMessage? = null,
     val saved: Set<String> = emptySet(),               // что уже сохранено в базе: ключи savedKey()
+    val removed: SavedTitle? = null,                   // только что сняли ★ — snackbar с «Отменить»
 )
 
 // Ключ тайтла: у фильма и сериала TMDB id могут совпасть, поэтому тип в ключе
@@ -64,14 +66,25 @@ class SearchViewModel(
         }
     }
 
-    // ☆ — сохранить (Create), ★ — убрать
+    // ☆ — сохранить (Create), ★ — убрать. Убранную строку (с заметкой) держим, чтобы можно было отменить.
     fun toggleSaved(item: SearchResult) {
         val isSaved = savedKey(item.type, item.tmdbId) in _state.value.saved
         viewModelScope.launch {
-            if (isSaved) savedRepository.unsave(item.tmdbId, item.type) else savedRepository.save(item)
-            _state.update { it.copy(message = UserMessage(if (isSaved) R.string.msg_unsaved else R.string.msg_saved, item.name)) }
+            if (isSaved) {
+                val row = savedRepository.unsave(item.tmdbId, item.type)
+                _state.update { it.copy(removed = row) }
+            } else {
+                savedRepository.save(item)
+                _state.update { it.copy(message = UserMessage(R.string.msg_saved, item.name)) }
+            }
         }
     }
+
+    fun undoRemove(row: SavedTitle) {
+        viewModelScope.launch { savedRepository.restore(row) }
+    }
+
+    fun onRemovedShown() = _state.update { it.copy(removed = null) }
 
     // Ищем, когда пользователь перестал печатать на 400 мс.
     // collectLatest отменяет старый запрос, если текст снова изменился.

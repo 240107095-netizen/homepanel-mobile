@@ -32,6 +32,9 @@ interface SavedTitleDao {
     @Delete
     suspend fun delete(title: SavedTitle)
 
+    @Query("SELECT * FROM saved_titles WHERE tmdb_id = :tmdbId AND type = :type")
+    suspend fun findByTmdb(tmdbId: Int, type: TitleType): SavedTitle?
+
     // Убрать по TMDB id — для звёздочки в поиске, где id строки базы неизвестен
     @Query("DELETE FROM saved_titles WHERE tmdb_id = :tmdbId AND type = :type")
     suspend fun deleteByTmdb(tmdbId: Int, type: TitleType)

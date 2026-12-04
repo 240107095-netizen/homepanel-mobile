@@ -81,7 +81,7 @@ fun SavedScreen(
     val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(state.deleted) {
         val item = state.deleted ?: return@LaunchedEffect
-        val result = snackbar.showSnackbar(deletedText.orEmpty(), actionLabel = undoLabel, duration = SnackbarDuration.Short)
+        val result = snackbar.showSnackbar(deletedText.orEmpty(), actionLabel = undoLabel, duration = SnackbarDuration.Long)
         if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(item)
         viewModel.onDeletedShown()
     }
@@ -280,15 +280,13 @@ private fun EditDialog(
                         .clickable { watched = !watched }
                         .padding(vertical = 8.dp),
                 )
+                // Удаление — отдельно от «Сохранить», чтобы не попасть случайно
+                Spacer(Modifier.height(16.dp))
+                TuiButton(stringResource(R.string.action_delete), onDelete, color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = { TuiButton(stringResource(R.string.action_save_changes), { onSave(note, watched) }) },
-        dismissButton = {
-            Row {
-                TuiButton(stringResource(R.string.action_delete), onDelete, color = MaterialTheme.colorScheme.error)
-                TuiButton(stringResource(R.string.cancel), onDismiss, color = MaterialTheme.tui.muted)
-            }
-        },
+        dismissButton = { TuiButton(stringResource(R.string.cancel), onDismiss, color = MaterialTheme.tui.muted) },
     )
 }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 interface SavedRepository {
     fun observeSaved(): Flow<List<SavedTitle>>
     suspend fun save(result: SearchResult)
-    suspend fun unsave(tmdbId: Int, type: TitleType)
+    suspend fun unsave(tmdbId: Int, type: TitleType): SavedTitle?   // вернёт удалённую строку — для «Отменить»
     suspend fun update(title: SavedTitle)
     suspend fun delete(title: SavedTitle)
     suspend fun restore(title: SavedTitle)   // «Отменить» после удаления — та же строка с тем же id
@@ -32,7 +32,11 @@ class RoomSavedRepository(private val dao: SavedTitleDao) : SavedRepository {
         )
     }
 
-    override suspend fun unsave(tmdbId: Int, type: TitleType) = dao.deleteByTmdb(tmdbId, type)
+    override suspend fun unsave(tmdbId: Int, type: TitleType): SavedTitle? {
+        val row = dao.findByTmdb(tmdbId, type) ?: return null
+        dao.delete(row)
+        return row
+    }
 
     override suspend fun update(title: SavedTitle) = dao.update(title)
 
