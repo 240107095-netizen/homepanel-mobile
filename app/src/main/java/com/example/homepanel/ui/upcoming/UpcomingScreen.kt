@@ -136,11 +136,11 @@ private fun ShowRow(show: ShowSchedule, onClick: () -> Unit) {
                 StatusBadge("▲", text, StatusKind.WAIT)
             }
             show.next?.let { ep ->
-                StatusBadge("▶", stringResource(R.string.upcoming_next, ep.code(), whenLabel(ep.airdate)), StatusKind.ACTIVE)
+                StatusBadge("▶", stringResource(R.string.upcoming_next, ep.code, whenLabel(ep.airdate)), StatusKind.ACTIVE)
             }
             show.lastAired?.let { ep ->
                 Text(
-                    stringResource(R.string.upcoming_last, ep.code(), ep.airdate),
+                    stringResource(R.string.upcoming_last, ep.code, ep.airdate),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.tui.muted,
                 )
@@ -161,7 +161,6 @@ private fun ShowStatusBadge(status: ShowStatus) {
 }
 
 // «S02E05»
-private fun AirEpisode.code() = "S%02dE%02d".format(season, number)
 
 // «сегодня», «завтра», «через 6 дней · 2026-12-04»
 @Composable

@@ -62,6 +62,7 @@ class TvMazeMappingTest {
         // Из 2-го сезона вышли 2 серии, третья — в будущем
         assertEquals(listOf(2), s.newSeasons)
         assertEquals(2, s.newSeasonEpisodes)
+        assertEquals(4, s.totalAired)                  // для фоновой проверки — все вышедшие серии
         assertTrue(s.isBehind)
     }
 

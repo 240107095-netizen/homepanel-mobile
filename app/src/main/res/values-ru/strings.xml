@@ -211,4 +211,6 @@
     <string name="notif_job">%1$s · S%2$d · серий: %3$d</string>
     <string name="notif_check_ok">качается: %1$d · отстают сериалов: %2$d</string>
     <string name="notif_check_unreachable">Сервер недоступен — попробую позже</string>
+    <string name="notif_new_episode">Вышла новая серия: %1$s</string>
+    <string name="notif_new_episodes">Новых серий: %1$d · последняя %2$s</string>
 </resources>

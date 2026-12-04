@@ -205,4 +205,6 @@
     <string name="notif_job">%1$s · S%2$d · серия: %3$d</string>
     <string name="notif_check_ok">жүктелуде: %1$d · артта қалған сериал: %2$d</string>
     <string name="notif_check_unreachable">Сервер қолжетімсіз — кейінірек қайталаймын</string>
+    <string name="notif_new_episode">Жаңа серия шықты: %1$s</string>
+    <string name="notif_new_episodes">Жаңа серия: %1$d · соңғысы %2$s</string>
 </resources>

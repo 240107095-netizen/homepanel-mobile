@@ -71,6 +71,7 @@ fun TvMazeShow.toSchedule(title: Title, serverSeasons: Map<Int, Int>, today: Str
         missing = have.entries.sumOf { (season, count) -> ((airedBySeason[season] ?: 0) - count).coerceAtLeast(0) },
         newSeasons = newer.keys.sorted(),
         newSeasonEpisodes = newer.values.sum(),
+        totalAired = aired.size,
         lastAired = aired.lastOrNull()?.toModel(),
         next = embedded?.nextepisode?.toModel(),
     )

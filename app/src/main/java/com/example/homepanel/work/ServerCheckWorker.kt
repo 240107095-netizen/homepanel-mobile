@@ -12,6 +12,8 @@ import com.example.homepanel.data.model.OnlineJob
 import com.example.homepanel.data.model.TorrentState
 import com.example.homepanel.ui.navigation.Routes
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 // Фоновая проверка сервера. Запускает её WorkManager (раз в 15+ минут или по кнопке),
 // даже когда приложение закрыто. CoroutineWorker: doWork — обычная suspend-функция,
@@ -26,19 +28,18 @@ class ServerCheckWorker(
     override suspend fun doWork(): Result {
         val manual = inputData.getBoolean(KEY_MANUAL, false)
         val store = container.checkStore
-        val downloads = try {
-            checkDownloads(store)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null   // сервер не ответил (мы не дома, он выключен) — попробуем в следующий раз
+        // Загрузки и новые серии — независимые запросы, идут параллельно
+        val (downloads, episodes) = coroutineScope {
+            val d = async { orNull { checkDownloads(store) } }
+            val e = async { orNull { checkEpisodes(store) } }
+            d.await() to e.await()
         }
         val result = CheckResult(
             time = System.currentTimeMillis(),
             reachable = downloads != null,
             downloading = downloads?.active ?: 0,
-            behind = 0,
-            events = downloads?.events ?: 0,
+            behind = episodes?.behind ?: 0,
+            events = (downloads?.events ?: 0) + (episodes?.events ?: 0),
         )
         store.setLastResult(result)
         if (manual) notifySummary(result)
@@ -46,7 +47,46 @@ class ServerCheckWorker(
         return Result.success()
     }
 
+    // Сервер не ответил (мы не дома, он выключен) — null, попробуем в следующий раз
+    private suspend fun <T> orNull(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     private class DownloadsCheck(val active: Int, val events: Int)
+    private class EpisodesCheck(val behind: Int, val events: Int)
+
+    // Тот же расчёт, что на экране «Новые серии»: вышло на TVmaze больше, чем в прошлый раз — уведомляем
+    private suspend fun checkEpisodes(store: CheckStore): EpisodesCheck {
+        val shows = container.scheduleRepository.getSchedules()
+        val previous = store.airedCounts()
+        val counts = shows.associate { it.titleId to it.totalAired }
+        var events = 0
+        if (previous != null) {
+            for (show in shows) {
+                // Сериала раньше не было (только что скачали) — это не новость
+                val before = previous[show.titleId] ?: continue
+                val added = show.totalAired - before
+                val last = show.lastAired ?: continue
+                if (added <= 0) continue
+                val text = if (added == 1) {
+                    applicationContext.getString(R.string.notif_new_episode, last.code)
+                } else {
+                    applicationContext.getString(R.string.notif_new_episodes, added, last.code)
+                }
+                Notifications.show(
+                    applicationContext, Notifications.CHANNEL_EPISODES, "ep:${show.titleId}".hashCode(),
+                    show.name, text, Routes.UPCOMING,
+                )
+                events++
+            }
+        }
+        store.setAiredCounts(counts)
+        return EpisodesCheck(behind = shows.count { it.isBehind }, events = events)
+    }
 
     // Сравниваем с прошлым запуском: что тогда качалось, а теперь готово или упало — о том и пишем
     private suspend fun checkDownloads(store: CheckStore): DownloadsCheck {

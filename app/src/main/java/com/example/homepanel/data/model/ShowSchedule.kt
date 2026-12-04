@@ -9,7 +9,10 @@ data class AirEpisode(
     val number: Int,
     val name: String,
     val airdate: String,
-)
+) {
+    val code: String
+        get() = "S%02dE%02d".format(season, number)
+}
 
 // Сериал из библиотеки + что о нём знает TVmaze. Сравниваем по сезонам, которые уже есть
 // на сервере: ранние сезоны, которые не качали, не считаются «пропущенными».
@@ -25,6 +28,7 @@ data class ShowSchedule(
     val missing: Int,              // вышли, но на сервере их нет
     val newSeasons: List<Int>,     // сезоны после последнего скачанного, которые уже вышли
     val newSeasonEpisodes: Int,    // сколько в них серий
+    val totalAired: Int = 0,       // всего вышло обычных серий — по нему фоновая проверка замечает новые
     val lastAired: AirEpisode?,
     val next: AirEpisode?,         // null — дата следующей серии неизвестна
 ) {
