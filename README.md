@@ -78,6 +78,20 @@ Solo project — all code, design and commits are by **Yernazar**
 - **Every screen has a loading, empty and error state.** Errors are written in
   plain words ("No connection to the server…") and come with a *Retry* button.
 
+## Screenshots
+
+| Library | Title details | New episodes (TVmaze) |
+| --- | --- | --- |
+| <img src="docs/screenshots/library.png" width="240"> | <img src="docs/screenshots/title.png" width="240"> | <img src="docs/screenshots/new-episodes.png" width="240"> |
+
+| Downloads | Find new | Saved for later (Room) |
+| --- | --- | --- |
+| <img src="docs/screenshots/downloads.png" width="240"> | <img src="docs/screenshots/search.png" width="240"> | <img src="docs/screenshots/saved.png" width="240"> |
+
+| Server and background check (WorkManager) | Notification after *Check now* |
+| --- | --- |
+| <img src="docs/screenshots/server.png" width="240"> | <img src="docs/screenshots/notification.png" width="400"> |
+
 ## Architecture (MVVM)
 
 ```
